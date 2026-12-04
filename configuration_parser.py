@@ -534,10 +534,18 @@ class ConfigurationParser:
     def _get_json_from_tr(self, json_name: str) -> Dict[str, Dict[str, Dict[str, str]]]:
         """Get configuration files from test runner"""
         try:
-            r = requests.get(self.server_url + "/" + json_name, timeout=10)
+            r = requests.get(
+                self.server_url + "/" + json_name, timeout=10, allow_redirects=False
+            )
             if r.status_code == 200:
                 config_data = r.json()
                 return config_data
+            elif 300 <= r.status_code < 400:
+                raise ObsFrameTerminate(
+                    f"Failed to get configuration file from test runner {r.status_code}, "
+                    f"redirected to {r.headers.get('Location')}. "
+                    "Update test_runner_url in config.ini to match."
+                )
             else:
                 raise ObsFrameTerminate(
                     f"Failed to get configuration file from test runner {r.status_code}"

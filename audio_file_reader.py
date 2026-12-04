@@ -29,27 +29,21 @@ import hashlib
 import json
 import math
 import os
-import platform
 import struct
 import subprocess
 import wave
 from wave import Wave_read
 import numpy as np
-import pyaudio
 
 from exceptions import ObsFrameTerminate
 from global_configurations import GlobalConfigurations
-
-# to fix ALSA lib error on console output
-if platform.system() == "Linux":
-    import sounddevice  # pylint: disable=unused-import
 
 # audio file reader chunk size
 CHUNK_SIZE = 1024 * 1000
 # only accept 48KHz required for dpctf WAVE
 REQUIRED_SAMPLE_RATE = 48
-# only accept 16b (8 bytes) required for dpctf WAVE
-REQUIRED_SAMPLE_FORMAT = 8
+# only accept 16b (2 bytes) required for dpctf WAVE
+REQUIRED_SAMPLE_WIDTH = 2
 
 
 def _next_power_of_2(value):
@@ -197,14 +191,13 @@ def _read_data_file(file_name: str, start: int, count: int) -> tuple:
         sample_rate, typically 48000 Hz
         data, the array of data (frames) read from the file
         channels, the number of channels (stereo == 2)
-        sample_format, bit depth, e.g. uint16
+        sample_width, bytes per sample, e.g. 2 for 16b
     """
     frames_left_ch = []
     wf = wave.open(file_name, "rb")
 
     # Get information about the recording
-    p = pyaudio.PyAudio()
-    sample_format = p.get_format_from_width(wf.getsampwidth())
+    sample_width = wf.getsampwidth()
     channels = wf.getnchannels()
     sample_rate = wf.getframerate()
 
@@ -225,10 +218,8 @@ def _read_data_file(file_name: str, start: int, count: int) -> tuple:
     left_ch_data = _read_chunk(wf, channels, last_chunk_size)
     frames_left_ch.extend(left_ch_data)
 
-    p.terminate()
-
     # Return data includes channel data but only the part that represents the L channel.
-    return (sample_rate, frames_left_ch, channels, sample_format)
+    return (sample_rate, frames_left_ch, channels, sample_width)
 
 
 def read_audio_mezzanine(
@@ -263,10 +254,8 @@ def _check_audio_recording(logger: logging.Logger, subject_file: str):
     and check if it matches with wave requirement.
     """
     wf = wave.open(subject_file, "rb")
-    p = pyaudio.PyAudio()
-    sample_format = p.get_format_from_width(wf.getsampwidth())
+    sample_width = wf.getsampwidth()
     sample_rate = wf.getframerate()
-    p.terminate()
     if sample_rate != REQUIRED_SAMPLE_RATE * 1000:
         logger.warning(
             "The sample rate is %d, should be %dkHz. If the recording file contains audio testing, "
@@ -274,12 +263,12 @@ def _check_audio_recording(logger: logging.Logger, subject_file: str):
             sample_rate,
             REQUIRED_SAMPLE_RATE,
         )
-    if sample_format != REQUIRED_SAMPLE_FORMAT:
+    if sample_width != REQUIRED_SAMPLE_WIDTH:
         logger.warning(
             "The file format is %db; should be %db PCM. If the recording file contains audio "
             "testing, audio observation will not be made correctly.",
-            sample_format * 2,
-            REQUIRED_SAMPLE_FORMAT * 2,
+            sample_width * 8,
+            REQUIRED_SAMPLE_WIDTH * 8,
         )
 
 
@@ -318,16 +307,16 @@ def read_audio_recording(
     )
     sample_rate = subject_info[0]
     subject_data = subject_info[1]
-    sample_format = subject_info[3]
+    sample_width = subject_info[3]
 
     if sample_rate != REQUIRED_SAMPLE_RATE * 1000:
         raise ObsFrameTerminate(
             f"Error, the sample rate is {sample_rate}, should be {REQUIRED_SAMPLE_RATE}kHz."
         )
-    if sample_format != REQUIRED_SAMPLE_FORMAT:
+    if sample_width != REQUIRED_SAMPLE_WIDTH:
         raise ObsFrameTerminate(
-            f"Error, the file format is {sample_format*2}b; "
-            f"should be {REQUIRED_SAMPLE_FORMAT*2}b PCM."
+            f"Error, the file format is {sample_width*8}b; "
+            f"should be {REQUIRED_SAMPLE_WIDTH*8}b PCM."
         )
 
     return subject_data

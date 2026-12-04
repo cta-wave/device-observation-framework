@@ -89,7 +89,10 @@ class RandomAccessToFragment(SequentialTrackPlayback):
     def _get_first_frame_num(self, frame_rate: Fraction) -> int:
         """return first frame number"""
         random_access_to_time = self._convert_random_access_fragment_to_time("video")
-        first_frame_num = math.floor(random_access_to_time / 1000 * frame_rate + 1)
+        # round first so float error cannot drop a frame
+        first_frame_num = math.floor(
+            round(random_access_to_time / 1000 * frame_rate, 6) + 1
+        )
         return first_frame_num
 
     def _save_expected_video_track_duration(self) -> None:

@@ -241,10 +241,14 @@ class DurationMatchesCMAFTrack(Observation):
                 mezzanine_qr_codes[waiting_frame - 1].first_camera_frame_num
                 - mezzanine_qr_codes[1].first_camera_frame_num
             ) * camera_frame_duration_ms + 2 * first_frame_duration
+            # the first frame after resume counts as one frame, not its display time
+            resume_index = min(waiting_frame + 2, len(mezzanine_qr_codes) - 1)
             playback_duration += (
                 mezzanine_qr_codes[-1].first_camera_frame_num
-                - mezzanine_qr_codes[waiting_frame + 1].first_camera_frame_num
-            ) * camera_frame_duration_ms + 2 * last_frame_duration
+                - mezzanine_qr_codes[resume_index].first_camera_frame_num
+            ) * camera_frame_duration_ms + (
+                resume_index - waiting_frame + 1
+            ) * last_frame_duration
 
             # if there is a gap in frame number adjust expected duration
             if test_type == TestType.GAPSINPLAYBACK:

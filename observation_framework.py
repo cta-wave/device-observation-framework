@@ -565,10 +565,10 @@ def check_python_version(logger: logging.Logger) -> bool:
     Returns:
         True if version is OK.
     """
-    if sys.version_info.major == 3 and sys.version_info.minor >= 10:
+    if sys.version_info.major == 3 and sys.version_info.minor >= 12:
         return True
     logger.critical(
-        "Aborting! Python version 3.10 or greater is required.\nCurrent Python version is %d.%d.",
+        "Aborting! Python version 3.12 or greater is required.\nCurrent Python version is %d.%d.",
         sys.version_info.major,
         sys.version_info.minor,
     )

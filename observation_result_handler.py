@@ -187,11 +187,18 @@ class ObservationResultHandler:
             ) from e
 
         headers = {"Content-Type": "application/json"}
-        response = requests.post(url, headers=headers, data=contents, timeout=10)
+        # a followed redirect would resend the POST as a GET and report success
+        response = requests.post(
+            url, headers=headers, data=contents, timeout=10, allow_redirects=False
+        )
         if response.status_code != 200:
-            raise ObsFrameError(
-                f"Error: Failed to post result to Test Runner. Status= {response.status_code}"
-            )
+            message = f"Error: Failed to post result to Test Runner. Status= {response.status_code}"
+            if 300 <= response.status_code < 400:
+                message += (
+                    f", redirected to {response.headers.get('Location')}. "
+                    "Update test_runner_url in config.ini to match."
+                )
+            raise ObsFrameError(message)
 
     def _create_results_dir(self, filename: str) -> None:
         """Create a results directory if not already there"""

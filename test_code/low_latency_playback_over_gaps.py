@@ -65,8 +65,9 @@ class LowLatencyPlaybackOverGaps(
             gap_to = (
                 gap_from + self.parameters_dict["video_fragment_durations"][0] / 1000
             )
-        gap_from_frame = math.floor(gap_from * frame_rate)
-        gap_to_frame = math.floor(gap_to * frame_rate) + 1
+        # round first so float error cannot push ceil up a frame
+        gap_from_frame = math.ceil(round(gap_from * frame_rate, 6))
+        gap_to_frame = math.ceil(round(gap_to * frame_rate, 6)) + 1
         return [gap_from_frame, gap_to_frame]
 
     def _save_expected_audio_track_duration(self) -> None:
