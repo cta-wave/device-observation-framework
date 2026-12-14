@@ -151,6 +151,10 @@ class SequentialTrackPlayback:
                 ("duration_matches_cmaf_track", "DurationMatchesCMAFTrack"),
                 ("start_up_delay", "StartUpDelay"),
                 ("sample_matches_current_time", "SampleMatchesCurrentTime"),
+                (
+                    "frame_presented_at_nominal_time",
+                    "FramePresentedAtNominalTime",
+                ),
             ]
         else:
             self.observations = [
@@ -173,6 +177,7 @@ class SequentialTrackPlayback:
             "max_tolerance",
             "max_consecutive_fails",
             "adjacent_pass_count",
+            "frame_presented_tolerance",
         ]
 
     def _load_parameters_dict(

@@ -47,6 +47,14 @@ class PlaybackOverWaveBaselineSpliceConstraints(SequentialTrackPlayback):
         """set test type SEQUENTIAL|SWITCHING|SPLICING"""
         self.test_type = TestType.SPLICING
 
+    def _init_observations(self) -> None:
+        """initialise the observations required for the test"""
+        super()._init_observations()
+        # splicing is not yet supported by frame_presented_at_nominal_time
+        self.observations = [
+            o for o in self.observations if o[0] != "frame_presented_at_nominal_time"
+        ]
+
     def _init_parameters(self) -> None:
         """initialise the test_config_parameters required for the test"""
         self.parameters = [

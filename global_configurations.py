@@ -403,6 +403,7 @@ class GlobalConfigurations:
             "av_sync_start_tolerance": 0,
             "av_sync_end_tolerance": 0,
             "av_sync_pass_rate": 100,
+            "frame_presented_reference_window": 2000,
         }
         # read each key independently so a missing key only defaults that key,
         # leaving the others (present in config) honored

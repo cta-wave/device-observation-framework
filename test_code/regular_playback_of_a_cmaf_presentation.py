@@ -48,6 +48,10 @@ class RegularPlaybackOfACmafPresentation(SequentialTrackPlayback):
                 "EarliestSampleSamePresentationTime",
             ),
             ("audio_video_synchronization", "AudioVideoSynchronization"),
+            (
+                "frame_presented_at_nominal_time",
+                "FramePresentedAtNominalTime",
+            ),
         ]
 
     def _init_parameters(self) -> None:
@@ -65,6 +69,7 @@ class RegularPlaybackOfACmafPresentation(SequentialTrackPlayback):
             "max_tolerance",
             "max_consecutive_fails",
             "adjacent_pass_count",
+            "frame_presented_tolerance",
         ]
 
     def _set_test_content_type(self) -> None:

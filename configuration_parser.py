@@ -523,7 +523,9 @@ class ConfigurationParser:
                     except KeyError as exc:
                         # gap_duration by default is fragment_duration
                         # when undefined seek fragment_duration
-                        if parameter == "gap_duration":
+                        # frame_presented_tolerance falls back to the default in
+                        # observations/frame_presented_at_nominal_time.py
+                        if parameter in ("gap_duration", "frame_presented_tolerance"):
                             continue
                         else:
                             raise ConfigError(
